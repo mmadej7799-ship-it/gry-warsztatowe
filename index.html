@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Gry i karty pracy na telefon do warsztatów: jak napisać CV i list motywacyjny oraz planowanie kariery zawodowej.">
+<title>Gry warsztatowe IB Polska</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+/* VOICE everyday, game-like, warm
+   IDEA a pocket game console for the workshop: a deck of mini-game cards, points and badges
+   PICTURE the game itself filling the phone screen; on the hub a grid of illustrated game cards
+   COLOUR deep teal ground band, coral for action, amber for points, white cards
+   TYPE Fredoka (display) + Nunito (text)
+   LAYOUT phone: one column, sticky score bar; laptop: hub cards in 3 columns, game centred at 640px */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f7f6,#0c1b20);--card:light-dark(#ffffff,#132a31);--ink:light-dark(#14262b,#e9f2f1);--soft:light-dark(#566a6f,#a9bfc0);
+--teal:light-dark(#0f4c5c,#7cc7d3);--band:#0f4c5c;--band2:#0b3a46;--coral:light-dark(#c2410c,#ff8a5c);--coralbg:light-dark(#fde7dc,#3a2118);
+--amber:#f4a62a;--good:light-dark(#1f7a4d,#5fd39a);--goodbg:light-dark(#dff3e8,#14352a);--bad:light-dark(#b42318,#ff8a80);--badbg:light-dark(#fde4e1,#3a1a17);
+--line:light-dark(#d9e3e2,#24434b);--tint:light-dark(#e6f0f1,#183840)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.1;letter-spacing:-.01em;margin:0}
+button{font:inherit;cursor:pointer}
+.gut{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.top{background:var(--band);color:#fff;position:sticky;top:env(safe-area-inset-top,0px);z-index:5;box-shadow:0 2px 0 var(--band2)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--band);z-index:6}
+.topin{display:flex;align-items:center;gap:12px;padding-block:10px;max-width:1100px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:8px;color:#fff;text-decoration:none;font:600 18px Fredoka,sans-serif}
+.logo svg{flex:none}
+.sp{flex:1}
+.chip{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);border:0;color:#fff;border-radius:99px;padding:6px 12px 6px 6px;font-weight:700;white-space:nowrap}
+.av{width:28px;height:28px;border-radius:50%;background:var(--amber);color:#14262b;display:grid;place-items:center;font:700 14px Fredoka,sans-serif}
+.pts{color:var(--amber)}
+main{max-width:1100px;margin:0 auto;padding-block:20px 60px}
+.hero{background:var(--band);color:#fff;margin-top:0;padding-block:8px 28px}
+.heroin{max-width:1100px;margin:0 auto;display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+.hero h1{font-size:clamp(30px,6vw,46px)}
+.hero p{margin:0;color:#cfe3e5;max-width:52ch}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{border:2px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:14px;padding:10px 16px;font-weight:800}
+.tab[aria-selected=true]{background:#fff;color:var(--band);border-color:#fff}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));margin-top:20px}
+.gcard{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:14px;transition:transform .15s}
+.gcard:hover,.gcard:focus-visible{transform:translateY(-2px);border-color:var(--teal);outline:none}
+.gic{width:64px;height:64px;border-radius:16px;display:grid;place-items:center}
+.gcard h3{font-size:19px}
+.gcard p{margin:2px 0 0;color:var(--soft);font-size:14px}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:800;border-radius:99px;padding:2px 8px;margin-top:6px}
+.b-done{background:var(--goodbg);color:var(--good)}.b-new{background:var(--coralbg);color:var(--coral)}
+.sum{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.sum b{font:600 28px Fredoka,sans-serif;color:var(--coral)}
+.game{max-width:680px;margin:0 auto}
+.back{border:0;background:none;color:var(--teal);font-weight:800;padding:6px 0;margin-bottom:6px}
+.ghead{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.ghead h2{font-size:clamp(26px,5vw,34px)}
+.lead{color:var(--soft);margin:4px 0 16px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
+.btn{border:0;border-radius:14px;padding:14px 20px;font-weight:800;min-height:48px;background:var(--coral);color:#fff}
+.btn.sec{background:var(--tint);color:var(--teal)}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.prog{height:10px;border-radius:99px;background:var(--tint);overflow:hidden;margin:4px 0 14px}
+.prog i{display:block;height:100%;background:var(--amber);border-radius:99px;transition:width .3s}
+.opts{display:grid;gap:10px;margin-top:14px}
+.opt{text-align:left;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:14px;font-weight:700;min-height:52px}
+.opt.ok{border-color:var(--good);background:var(--goodbg)}.opt.no{border-color:var(--bad);background:var(--badbg)}
+.fb{margin-top:12px;border-radius:14px;padding:12px 14px;font-weight:600}
+.fb.ok{background:var(--goodbg);color:var(--good)}.fb.no{background:var(--badbg);color:var(--bad)}
+.q{font:600 22px/1.25 Fredoka,sans-serif}
+.big{font:700 clamp(40px,10vw,64px)/1 Fredoka,sans-serif;color:var(--coral)}
+.doc{background:#fffef8;color:#1d1d1d;border-radius:12px;padding:18px;border:1px solid #e7e2cf;box-shadow:0 6px 0 rgba(0,0,0,.06)}
+.hot{display:block;width:100%;text-align:left;border:2px dashed transparent;background:transparent;color:inherit;border-radius:10px;padding:8px 10px;margin:2px 0}
+.hot:hover{border-color:#cbd5d4}
+.hot.sel{border-color:#c2410c;background:#fde7dc}
+.hot.ok{border-color:#1f7a4d;background:#dff3e8}.hot.miss{border-color:#b42318;background:#fde4e1}.hot.wrong{border-color:#94a3a3;background:#eef1f1;text-decoration:line-through}
+.why{display:block;font-size:13px;font-weight:700;color:#1f7a4d;margin-top:2px}
+.word{border:0;background:transparent;color:inherit;font:inherit;padding:1px 3px;border-radius:5px;border-bottom:2px dotted #c9c3ad}
+.word.sel{background:#fde68a;border-bottom-color:#d97706}
+.word.ok{background:#bbf7d0;border-bottom-color:#1f7a4d}.word.miss{background:#fecaca;border-bottom-color:#b42318}.word.wrong{background:#e5e7eb;text-decoration:line-through}
+.sortcard{font:600 22px/1.3 Fredoka,sans-serif;text-align:center;padding:28px 18px;min-height:150px;display:grid;place-items:center;background:var(--tint);border-radius:18px}
+.cats{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));margin-top:14px}
+.cat{border:0;border-radius:14px;padding:16px 10px;font-weight:800;color:#fff;min-height:56px}
+.timer{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;font:700 30px Fredoka,sans-serif;color:#fff;background:conic-gradient(var(--coral) var(--p,100%),var(--line) 0)}
+.mini{border-radius:12px;overflow:hidden;min-height:340px}
+.field{display:grid;gap:6px;margin-top:12px}
+.field label{font-weight:800;color:var(--teal)}
+input[type=text],input[type=date],textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px;width:100%}
+input:focus,textarea:focus,button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.pick{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:8px 14px;font-weight:700}
+.pick[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+.out{margin-top:16px;background:var(--coralbg);border-radius:16px;padding:16px;font:600 20px/1.35 Fredoka,sans-serif}
+.val{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.val .n{font:700 18px Fredoka,sans-serif;min-width:64px;text-align:right;white-space:nowrap}
+.pm{width:44px;height:44px;border-radius:12px;border:0;background:var(--tint);color:var(--teal);font:700 22px Fredoka,sans-serif}
+.wallet{position:sticky;top:calc(env(safe-area-inset-top,0px) + 58px);z-index:2;display:flex;justify-content:space-between;align-items:center;background:var(--band);color:#fff;border-radius:14px;padding:10px 14px;margin-bottom:10px}
+.wallet b{font:700 24px Fredoka,sans-serif;color:var(--amber)}
+.check{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.check span{border-radius:10px;padding:6px 10px;font-weight:800;background:var(--tint);color:var(--soft)}
+.check span.on{background:var(--goodbg);color:var(--good)}
+.road{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));margin-top:14px}
+.road>div{border-radius:16px;padding:14px;background:var(--tint)}
+.road h3{font-size:22px;color:var(--teal)}
+.qrwrap{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:18px}
+.qr{background:#fff;color:#14262b;border-radius:20px;padding:20px;text-align:center;border:1px solid var(--line)}
+.qr svg{width:100%;max-width:300px;height:auto}
+.qr h3{font-size:26px;color:#0f4c5c;margin-bottom:8px}
+.small{font-size:13px;color:var(--soft)}
+.welcome{max-width:520px;margin:10px auto 0}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:20}
+.sech{font-size:20px;margin:26px 0 0;color:var(--teal)}
+.now{background:var(--band);color:#fff;border-radius:20px;padding:16px 18px;margin-top:18px}
+.plan{margin-top:12px;display:grid;gap:4px;padding:10px 14px}
+.step{display:grid;grid-template-columns:36px minmax(0,1fr);gap:4px 10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.step:last-child{border-bottom:0}.step .row{grid-column:2}
+.step.on{background:var(--coralbg);border-radius:12px;padding:8px}
+.stepn{width:32px;height:32px;border-radius:50%;background:var(--tint);color:var(--teal);display:grid;place-items:center;font:700 16px Fredoka,sans-serif}
+.step.on .stepn{background:var(--coral);color:#fff}
+.fig{position:relative;height:220px;margin:8px 0 12px;border-radius:14px;overflow:hidden}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.ev{display:grid;grid-template-columns:minmax(0,1fr) 120px 44px;gap:8px;align-items:center;margin-top:8px}
+.ev input[type=range]{width:100%;accent-color:var(--coral)}
+.doc{color:#1d1d1d}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media(min-width:900px){.heroin{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:end}}
+</style>
+
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<header class="top"><div class="topin gut">
+  <a class="logo" href="#start"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="6" width="26" height="18" rx="7" fill="#f4a62a"/><circle cx="10" cy="15" r="3" fill="#0f4c5c"/><rect x="18" y="13" width="6" height="4" rx="2" fill="#c2410c"/></svg>Gry warsztatowe</a>
+  <span class="sp"></span>
+  <button class="chip" id="player" type="button" aria-label="Zmień imię"><span class="av" id="av">?</span><span id="pname">Gość</span><span class="pts" id="ppts">0 pkt</span></button>
+</div></header>
+<div id="app"></div>
+<canvas class="confetti" id="cf" aria-hidden="true"></canvas>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+{
+const ARTIFACT_URL = "https://mmadej7799-ship-it.github.io/gry-warsztatowe/";
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuffle = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+
+// ---------- state (only on this phone) ----------
+let S = { name: "", ws: "cv", res: {}, data: {} };
+function load() { try { const v = JSON.parse(localStorage.getItem("gry-ib-v1") || "null"); if (v) S = Object.assign(S, v); } catch (e) {} }
+function save() { try { localStorage.setItem("gry-ib-v1", JSON.stringify(S)); } catch (e) {} renderChip(); }
+function setRes(id, score, max) { const prev = S.res[id]; if (!prev || score >= prev.score) S.res[id] = { score, max }; save(); }
+const total = () => Object.values(S.res).reduce((a, r) => a + r.score, 0);
+function renderChip() { $("#pname").textContent = S.name || "Gość"; $("#av").textContent = (S.name || "?").trim().charAt(0).toUpperCase() || "?"; $("#ppts").textContent = total() + " pkt"; }
+
+// ---------- icons ----------
+const IC = {
+  eye: '<path d="M6 32c8-12 18-18 26-18s18 6 26 18c-8 12-18 18-26 18S14 44 6 32z" fill="#fff"/><circle cx="32" cy="32" r="10" fill="#0f4c5c"/><circle cx="36" cy="28" r="3" fill="#fff"/>',
+  lens: '<circle cx="27" cy="27" r="14" fill="#fff" stroke="#0f4c5c" stroke-width="6"/><path d="M38 38l14 14" stroke="#0f4c5c" stroke-width="8" stroke-linecap="round"/>',
+  sort: '<rect x="8" y="12" width="22" height="40" rx="6" fill="#fff"/><rect x="34" y="12" width="22" height="40" rx="6" fill="#f4a62a"/><path d="M14 26h10M14 34h10M40 26h10M40 34h10" stroke="#0f4c5c" stroke-width="4" stroke-linecap="round"/>',
+  mark: '<path d="M10 46l26-26 8 8-26 26H10z" fill="#fde68a"/><path d="M36 20l6-6 8 8-6 6z" fill="#fff"/><rect x="8" y="52" width="48" height="5" rx="2" fill="#fff"/>',
+  ai: '<rect x="8" y="16" width="22" height="30" rx="8" fill="#fff"/><circle cx="19" cy="27" r="4" fill="#0f4c5c"/><rect x="34" y="16" width="22" height="30" rx="4" fill="#f4a62a"/><rect x="39" y="25" width="4" height="4" fill="#0f4c5c"/><rect x="47" y="25" width="4" height="4" fill="#0f4c5c"/><path d="M39 36h12" stroke="#0f4c5c" stroke-width="3"/>',
+  pen: '<path d="M14 50l4-14 26-26 10 10-26 26z" fill="#fff"/><path d="M14 50l4-14 10 10z" fill="#f4a62a"/>',
+  quiz: '<circle cx="32" cy="32" r="22" fill="#fff"/><path d="M22 32l7 7 14-15" stroke="#1f7a4d" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+  coin: '<circle cx="26" cy="36" r="16" fill="#f4a62a"/><circle cx="38" cy="26" r="16" fill="#fde68a" stroke="#f4a62a" stroke-width="3"/><text x="38" y="32" text-anchor="middle" font-size="16" font-weight="700" fill="#0f4c5c" font-family="Fredoka,sans-serif">zł</text>',
+  puzzle: '<path d="M12 18h14a6 6 0 1 1 12 0h14v14a6 6 0 1 0 0 12v12H12z" fill="#fff"/><circle cx="26" cy="38" r="5" fill="#f4a62a"/>',
+  target: '<circle cx="32" cy="32" r="22" fill="#fff"/><circle cx="32" cy="32" r="14" fill="#f4a62a"/><circle cx="32" cy="32" r="6" fill="#c2410c"/><path d="M32 32l18-18" stroke="#0f4c5c" stroke-width="4"/>',
+  map: '<path d="M8 16l14-6 20 6 14-6v38l-14 6-20-6-14 6z" fill="#fff"/><path d="M14 40c8-2 6-14 16-16s10 8 20 4" stroke="#c2410c" stroke-width="4" fill="none" stroke-dasharray="5 4"/><circle cx="50" cy="28" r="4" fill="#0f4c5c"/>',
+  mic: '<rect x="23" y="8" width="18" height="30" rx="9" fill="#fff"/><path d="M15 32a17 17 0 0 0 34 0" stroke="#fff" stroke-width="5" fill="none"/><path d="M32 49v8" stroke="#fff" stroke-width="5"/><circle cx="48" cy="14" r="7" fill="#f4a62a"/>',
+  road: '<path d="M10 54L26 10h12l16 44z" fill="#fff"/><path d="M32 16v8M32 30v8M32 44v8" stroke="#f4a62a" stroke-width="4"/>'
+};
+const icon = (k, bg) => `<span class="gic" style="background:${bg}"><svg width="44" height="44" viewBox="0 0 64 64" aria-hidden="true">${IC[k]}</svg></span>`;
+
+// ---------- games list ----------
+const GAMES = {
+  cv: { title: "Jak napisać CV i list motywacyjny", short: "CV i list", list: [
+    ["rekruter", "Rekruter 6 sekund", "Masz 6 sekund na każde CV. Zaprosisz?", "eye", "#0f4c5c"],
+    ["detektyw", "Detektyw błędów", "Znajdź 10 błędów w CV Jana.", "lens", "#c2410c"],
+    ["obowiazek", "Obowiązek czy osiągnięcie?", "Posortuj 10 zdań z CV.", "sort", "#1f7a70"],
+    ["slowa", "Polowanie na słowa kluczowe", "Zaznacz w ogłoszeniu to, co warto mieć w CV.", "mark", "#b7791f"],
+    ["ai", "Człowiek czy AI?", "Który list napisała sztuczna inteligencja?", "ai", "#5b4b8a"],
+    ["kreator", "Kreator mocnego punktu", "Zbuduj zdanie do swojego CV.", "pen", "#0f4c5c"],
+    ["quizcv", "Wielki quiz CV", "9 pytań na koniec warsztatu.", "quiz", "#c2410c"],
+    ["mojecv", "Karta: Moje CV", "Wypełnij swoje CV krok po kroku.", "pen", "#0f4c5c", "k"],
+    ["mojlist", "Karta: Mój list", "Hak, dowód, zaproszenie – napisz swój list.", "mark", "#c2410c", "k"],
+    ["biletcv", "Bilet wyjścia", "3 pytania na koniec warsztatu.", "quiz", "#566a6f", "k"]] },
+  kariera: { title: "Planowanie kariery zawodowej", short: "Kariera", list: [
+    ["kompetencje", "Koło kompetencji", "Twarde, miękkie czy przenoszalne?", "puzzle", "#1f7a70"],
+    ["licytacja", "Licytacja wartości", "Masz 1000 zł. Co kupisz w pracy?", "coin", "#b7791f"],
+    ["smartdet", "Detektyw SMART", "Czego brakuje w tych celach?", "target", "#c2410c"],
+    ["mojcel", "Karta: Mój cel SMART", "Zbuduj swój cel krok po kroku.", "pen", "#0f4c5c", "k"],
+    ["mapa", "Karta: Mapa drogowa", "Kroki na 30 dni, 90 dni i rok.", "map", "#5b4b8a", "k"],
+    ["pitch", "60 sekund o mnie", "Przygotuj się i przećwicz na czas.", "mic", "#c2410c"],
+    ["quizk", "Quiz: rynek i ścieżki", "7 pytań o zawody i pierwsze kroki.", "road", "#1f7a70"],
+    ["linia", "Karta: Linia życia", "Twoje wzloty i spadki oraz mocne strony.", "road", "#1f7a70", "k"],
+    ["detzaw", "Karta: Detektyw zawodów", "Sprawdź zawód w 3 ofertach.", "lens", "#b7791f", "k"],
+    ["listdo", "Karta: List do siebie", "Napisz do siebie za 3 miesiące.", "pen", "#5b4b8a", "k"],
+    ["biletk", "Bilet wyjścia", "4 pytania na koniec warsztatu.", "quiz", "#566a6f", "k"]] }
+};
+const gameInfo = id => { for (const w in GAMES) { const g = GAMES[w].list.find(x => x[0] === id); if (g) return { ws: w, g }; } return null; };
+
+// ---------- router ----------
+const app = $("#app");
+function route() {
+  const h = (location.hash || "").replace("#", "");
+  if (h === "prowadzacy") return trainer();
+  if (h === "cv" || h === "kariera") { S.ws = h; save(); if (!S.name) return welcome(h); return hub(); }
+  const gi = gameInfo(h);
+  if (gi) { if (!S.name) return welcome(h); return play(h, gi); }
+  return hub();
+}
+addEventListener("hashchange", () => { route(); scrollTo(0, 0); });
+const go = h => { if (location.hash === "#" + h) route(); else location.hash = h; };
+
+// ---------- welcome / name ----------
+function welcome(next) {
+  app.innerHTML = `<section class="hero gut"><div class="heroin"><div><h1>Cześć! Zaczynamy grę</h1><p>Wpisz swoje imię albo pseudonim. Zostaje tylko na tym telefonie – nikt go nie zbiera.</p></div></div></section>
+  <main class="gut"><form class="panel welcome" id="wf"><div class="field"><label for="nm">Twoje imię</label><input type="text" id="nm" maxlength="24" autocomplete="given-name" placeholder="np. Ola" required></div>
+  <div class="row" style="margin-top:14px"><button class="btn" type="submit">Graj</button></div></form></main>`;
+  $("#nm").value = S.name || "";
+  $("#wf").addEventListener("submit", e => { e.preventDefault(); const v = $("#nm").value.trim(); if (!v) return; S.name = v.slice(0, 24); save(); next ? (location.hash === "#" + next ? route() : go(next)) : route(); });
+  setTimeout(() => $("#nm").focus(), 50);
+}
+$("#player").addEventListener("click", () => welcome(location.hash.replace("#", "") || "start"));
+
+// ---------- agenda ("teraz na warsztacie") ----------
+const DAY = "2026-12-11";
+const AG = { cv: [["10:00", "10:10", "Otwarcie i rozgrzewka „Moja supermoc”", []], ["10:10", "10:25", "Oczami rekrutera", ["rekruter"]], ["10:25", "10:45", "Anatomia CV – słuchamy i notujemy", ["mojecv"]], ["10:45", "10:55", "Detektyw błędów", ["detektyw"]], ["10:55", "11:05", "Przerwa", []], ["11:05", "11:40", "Piszę swoje CV", ["mojecv", "kreator", "obowiazek"]], ["11:40", "11:55", "Słowa kluczowe", ["slowa"]], ["11:55", "12:20", "List motywacyjny", ["mojlist"]], ["12:20", "12:30", "Niespodzianka: człowiek czy AI?", ["ai"]], ["12:30", "12:45", "Podsumowanie", ["quizcv", "biletcv"]]],
+  kariera: [["13:00", "13:15", "Otwarcie i rozgrzewka", []], ["13:15", "13:45", "Moja historia i mocne strony", ["linia", "kompetencje"]], ["13:45", "14:10", "Licytacja wartości", ["licytacja"]], ["14:10", "14:35", "Rynek pracy i ścieżki", ["detzaw", "quizk"]], ["14:35", "14:45", "Przerwa", []], ["14:45", "15:05", "Mój cel SMART", ["smartdet", "mojcel"]], ["15:05", "15:35", "Mapa drogowa", ["mapa"]], ["15:35", "15:50", "60 sekund o mnie", ["pitch"]], ["15:50", "16:00", "List do siebie i zakończenie", ["listdo", "biletk"]]] };
+const today = () => { const n = new Date(); return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`; };
+const hm = () => { const n = new Date(); return `${String(n.getHours()).padStart(2, "0")}:${String(n.getMinutes()).padStart(2, "0")}`; };
+function nowStep(w) { if (today() !== DAY) return null; const t = hm(); const i = AG[w].findIndex(a => t >= a[0] && t < a[1]); return i < 0 ? null : i; }
+const gname = id => gameInfo(id)?.g[1] || id;
+function cards(list) { return list.map(([id, t, d, ic, bg, k]) => { const r = S.res[id];
+  return `<button class="gcard" data-g="${id}">${icon(ic, bg)}<span><h3>${t}</h3><p>${d}</p><span class="badge ${r ? "b-done" : "b-new"}">${r ? (k ? "Wypełnione · " : "Zagrane · ") + r.score + "/" + r.max : k ? "Do wypełnienia" : "Nowa gra"}</span></span></button>`; }).join(""); }
+function nowBanner(w) { const i = nowStep(w); if (i === null) return ""; const a = AG[w][i];
+  return `<div class="now"><p class="small" style="color:#cfe3e5;margin:0">Teraz na warsztacie · krok ${i + 1} · ${a[0]}–${a[1]}</p><p class="q" style="margin:4px 0 10px">${a[2]}</p><div class="row">${a[3].map(g => `<button class="btn" data-g="${g}">${gname(g)}</button>`).join("") || `<span>Słuchaj prowadzącego – gra pojawi się za chwilę.</span>`}</div></div>`; }
+function planHtml(w) { const ni = nowStep(w);
+  return `<h3 class="sech">Plan warsztatu</h3><div class="panel plan">${AG[w].map((a, i) => `<div class="step ${i === ni ? "on" : ""}"><span class="stepn">${i + 1}</span><span class="stept"><b>${a[0]}–${a[1]}</b> ${a[2]}</span><span class="row">${a[3].map(g => `<button class="pick" data-g="${g}">${gname(g).replace("Karta: ", "")}</button>`).join("")}</span></div>`).join("")}</div>`; }
+
+// ---------- hub ----------
+function hub() {
+  const w = GAMES[S.ws] ? S.ws : "cv"; const G = GAMES[w];
+  const done = G.list.filter(g => S.res[g[0]]).length;
+  const pts = G.list.reduce((a, g) => a + (S.res[g[0]]?.score || 0), 0), max = G.list.reduce((a, g) => a + (S.res[g[0]]?.max || 0), 0);
+  app.innerHTML = `<section class="hero gut"><div class="heroin"><div><h1>${S.name ? "Cześć, " + esc(S.name) + "!" : "Gry warsztatowe"}</h1>
+  <p>Wybierz grę. Za każdą dostajesz punkty – pokaż wynik prowadzącemu na koniec.</p></div>
+  <div class="tabs" role="tablist"><button class="tab" role="tab" data-w="cv" aria-selected="${w === "cv"}">Warsztat: CV i list</button><button class="tab" role="tab" data-w="kariera" aria-selected="${w === "kariera"}">Warsztat: Kariera</button></div></div></section>
+  <main class="gut"><h2 style="font-size:24px">${esc(G.title)}</h2>
+  ${nowBanner(w)}<h3 class="sech">Gry</h3><div class="grid">${cards(G.list.filter(g => !g[5]))}</div>
+  <h3 class="sech">Karty pracy</h3><div class="grid">${cards(G.list.filter(g => g[5]))}</div>${planHtml(w)}
+  <div class="sum"><span>Zagrane gry: <strong>${done}/${G.list.length}</strong></span><span class="sp"></span><span>Twoje punkty w tym warsztacie</span><b>${pts}${max ? " / " + max : ""}</b></div>
+  ${!S.name ? `<div class="row" style="margin-top:14px"><button class="btn" id="nmb">Wpisz swoje imię</button></div>` : ""}
+  <p class="small" style="margin-top:18px">Wyniki zapisują się tylko na tym telefonie. <a href="#prowadzacy" style="color:var(--teal)">Ekran prowadzącego (kody QR)</a></p></main>`;
+  app.querySelectorAll(".tab").forEach(b => b.onclick = () => go(b.dataset.w));
+  app.querySelectorAll("[data-g]").forEach(b => b.onclick = () => go(b.dataset.g));
+  $("#nmb")?.addEventListener("click", () => welcome(w));
+}
+
+// ---------- game shell ----------
+function play(id, gi) {
+  const [, t, d, ic, bg] = gi.g;
+  app.innerHTML = `<main class="gut"><div class="game"><button class="back" id="bk">← Wszystkie gry</button>
+  <div class="ghead">${icon(ic, bg)}<div><h2>${t}</h2></div></div><p class="lead">${d}</p><div id="stage"></div></div></main>`;
+  $("#bk").onclick = () => go(gi.ws);
+  RUN[id]($("#stage"), id);
+}
+function finish(st, id, score, max, msg, extra = "") {
+  setRes(id, score, max); if (score >= max * .7) confetti();
+  const gi = gameInfo(id); const list = GAMES[gi.ws].list; const nx = list[list.findIndex(g => g[0] === id) + 1];
+  st.innerHTML = `<div class="panel" style="text-align:center"><p class="small">Twój wynik</p><div class="big">${score} / ${max}</div><p class="q" style="margin:10px 0">${msg}</p>${extra}
+  <div class="row" style="justify-content:center;margin-top:14px"><button class="btn sec" id="again">Zagraj jeszcze raz</button>${nx ? `<button class="btn" id="nx">Następna gra →</button>` : `<button class="btn" id="hb">Moje wyniki</button>`}</div></div>`;
+  $("#again").onclick = () => RUN[id](st, id);
+  $("#nx")?.addEventListener("click", () => go(nx[0])); $("#hb")?.addEventListener("click", () => go(gi.ws));
+}
+const praise = (s, m) => s === m ? "Perfekcyjnie!" : s >= m * .7 ? "Świetna robota!" : s >= m * .4 ? "Nieźle – jeszcze trochę praktyki." : "Dobry początek – zagraj jeszcze raz.";
+
+// ---------- engine: quiz ----------
+function quiz(st, id, Q) {
+  let i = 0, sc = 0; const qs = Q.map(q => ({ ...q, o: shuffle(q.o.map((t, k) => ({ t, ok: k === 0 }))) }));
+  const draw = () => { const q = qs[i];
+    st.innerHTML = `<div class="panel"><div class="row"><span class="small">Pytanie ${i + 1} z ${qs.length}</span><span class="sp"></span><span class="small">Punkty: ${sc}</span></div><div class="prog"><i style="width:${i / qs.length * 100}%"></i></div>
+    <p class="q">${q.q}</p><div class="opts">${q.o.map((o, k) => `<button class="opt" data-k="${k}">${o.t}</button>`).join("")}</div><div id="fb"></div></div>`;
+    st.querySelectorAll(".opt").forEach(b => b.onclick = () => { if (st.querySelector(".opt.ok,.opt.no")) return;
+      const o = q.o[b.dataset.k]; if (o.ok) sc++;
+      st.querySelectorAll(".opt").forEach((x, k) => { if (q.o[k].ok) x.classList.add("ok"); else if (x === b) x.classList.add("no"); });
+      $("#fb", st).innerHTML = `<div class="fb ${o.ok ? "ok" : "no"}">${o.ok ? "Dobrze! " : "Nie tym razem. "}${q.why}</div><div class="row" style="margin-top:12px"><button class="btn" id="nq">${i + 1 < qs.length ? "Dalej" : "Wynik"}</button></div>`;
+      $("#nq").onclick = () => { i++; i < qs.length ? draw() : finish(st, id, sc, qs.length, praise(sc, qs.length)); }; }); };
+  draw();
+}
+// ---------- engine: sort ----------
+function sorter(st, id, cats, items, tip) {
+  let i = 0, sc = 0; const it = shuffle(items);
+  const draw = () => { const c = it[i];
+    st.innerHTML = `<div class="panel"><div class="row"><span class="small">Karta ${i + 1} z ${it.length}</span><span class="sp"></span><span class="small">Punkty: ${sc}</span></div><div class="prog"><i style="width:${i / it.length * 100}%"></i></div>
+    <div class="sortcard">„${c.t}”</div><div class="cats">${cats.map((k, n) => `<button class="cat" data-n="${n}" style="background:${k.c}">${k.n}</button>`).join("")}</div><div id="fb"></div></div>`;
+    st.querySelectorAll(".cat").forEach(b => b.onclick = () => { if ($("#fb", st).innerHTML) return; const ok = +b.dataset.n === c.a; if (ok) sc++;
+      $("#fb", st).innerHTML = `<div class="fb ${ok ? "ok" : "no"}">${ok ? "Tak! " : "To raczej: " + cats[c.a].n + ". "}${c.w || ""}</div><div class="row" style="margin-top:12px"><button class="btn" id="nq">${i + 1 < it.length ? "Następna karta" : "Wynik"}</button></div>`;
+      $("#nq").onclick = () => { i++; i < it.length ? draw() : finish(st, id, sc, it.length, praise(sc, it.length), tip ? `<p class="small">${tip}</p>` : ""); }; }); };
+  draw();
+}
+
+// ---------- CV DATA ----------
+const OFFER = `<div class="panel" style="background:var(--tint);border:0"><p class="small" style="font-weight:800;color:var(--coral);letter-spacing:.06em">OFERTA PRACY</p><h3 style="font-size:24px;color:var(--teal)">Sprzedawca / kasjer</h3><p style="margin:4px 0 0">Sklep spożywczy, Kraków-Podgórze · praca zmianowa. Wymagamy: komunikatywny polski, uczciwość i dokładność. Doświadczenie mile widziane.</p></div>`;
+const MINI = [
+  { k: "A", who: "Olena", ok: false, why: "Dobre doświadczenie, ale ozdoby i ściana małego tekstu – nie da się tego przeczytać w 6 sekund. Brak dat.",
+    h: `<div class="mini" style="display:grid;grid-template-columns:38% 62%;background:linear-gradient(160deg,#fff0f6,#e0f2fe)"><div style="background:linear-gradient(#a21caf,#1d4ed8);color:#fff;padding:12px;font-size:9px"><div style="width:60px;height:60px;border-radius:50%;margin:0 auto 6px;background:#f9a8d4;border:3px solid #fde047"></div><div style="font:600 18px Fredoka;text-align:center">Olena Kowal</div><p>★ Obsługa kasy ▰▰▰▰▱<br>★ Komunikatywność ▰▰▰▰▱<br>★ Sumienność ▰▰▰▰▰<br>★ Uśmiech 100%</p><p>♥ gotowanie ♥ seriale ♥ kwiaty</p></div><div style="padding:10px;font-size:7.5px;line-height:1.25;color:#3b2244"><div style="font:600 20px Fredoka;color:#a21caf;transform:rotate(-3deg)">Curriculum Vitae</div><p>Jestem osobą bardzo komunikatywną, sumienną, uczciwą, punktualną i odporną na stres, która uwielbia pracę z ludźmi i zawsze daje z siebie wszystko…</p><p>Pracowałam jako kasjerka w sklepie w Charkowie, obsługiwałam kasę i klientów, układałam towar na półkach, przyjmowałam dostawy, robiłam inwentaryzację, pomagałam nowym pracownikom, czasem zastępowałam kierowniczkę zmiany, dbałam o porządek, liczyłam utarg, wydawałam reszty, przyjmowałam reklamacje i zwroty, obsługiwałam terminal, sprawdzałam daty ważności, przygotowywałam promocje, ustawiałam ceny, rozmawiałam z dostawcami… Wcześniej pracowałam w piekarni, gdzie sprzedawałam pieczywo i ciasta, obsługiwałam kasę, sprzątałam, przyjmowałam zamówienia na torty…</p></div></div>` },
+  { k: "B", who: "Marek", ok: false, why: "Najwięcej lat w handlu, ale bez nagłówków i dat, z literówkami, e-mailem „imprezowicz” i danymi, których nie trzeba podawać.",
+    h: `<div class="mini" style="background:#fff;color:#000;padding:22px;font-family:'Times New Roman',serif"><div style="text-align:center;font-size:20px;font-weight:bold;text-decoration:underline">CURRICULUM VITAE</div><p style="text-align:center;font-size:12px">Marek Nowicki · ur. 03.05.1979 · żonaty<br><u style="color:#00e">marek.imprezowicz@poczta.pl</u></p><p style="font-size:12px;text-align:justify">Od 2012 do teraz pracuje w sklepie jako sprzedawca i kasjer, wczesniej w hurtowni jako magazynier i kierowca, a jescze wczesniej w sklepie osiedlowym. Mam bardzo duzo doswiadczenia w handlu, ponad 12 lat. Obowiazki: obsluga klienta, kasa, towar, dostawy, rozne zadania. Jestem komunikatywny, sumienny i ambitny…</p><p style="font-size:12px">Zainteresowania: imprezy, piłka nożna, grill.</p><p style="font-size:12px;color:#00a">Szukam pracy z dobrą pensją, od zaraz!!!</p></div>` },
+  { k: "C", who: "Anna", ok: true, why: "Czytelne w sekundę: imię, stanowisko, daty i osiągnięcia z liczbami. Pasuje do oferty. To jest zwycięzca!",
+    h: `<div class="mini" style="background:#fcfcfa;color:#1c2b2a;padding:22px"><div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1px solid #1c2b2a;padding-bottom:10px"><div><div style="font:600 26px Fredoka">Anna Wiśniewska</div><div style="color:#2f7a6d;font-weight:700;font-size:12px">Sprzedawczyni · obsługa klienta</div></div><div style="font-size:10px;text-align:right">Kraków<br>+48 698 111 222</div></div><p style="font-size:12px">Sprzedawczyni z 1,5-rocznym doświadczeniem w obsłudze klienta. Szukam pracy jako kasjerka w Krakowie.</p><p style="font-size:10px;font-weight:800;color:#2f7a6d;letter-spacing:.1em">DOŚWIADCZENIE</p><p style="font-size:12px"><b>Baristka i kasjerka</b> · 04.2024 – obecnie<br>• Obsługiwałam ok. 150 klientów dziennie, bez różnic w kasie<br>• Przeszkoliłam 2 nowe osoby z obsługi kasy</p><p style="font-size:10px;font-weight:800;color:#2f7a6d;letter-spacing:.1em">JĘZYKI</p><p style="font-size:12px">Polski C2 · Ukraiński B2 · Angielski B1</p></div>` },
+  { k: "D", who: "Piotr", ok: false, why: "Ładne i konkretne CV – ale to programista. Nie pasuje do oferty kasjera. Dopasowanie liczy się najbardziej.",
+    h: `<div class="mini" style="display:grid;grid-template-columns:34% 66%;background:#0d1117;color:#e6edf3"><div style="background:#161b22;padding:14px;font-size:10px"><div style="width:52px;height:52px;border-radius:12px;background:linear-gradient(135deg,#2f81f7,#a371f7);display:grid;place-items:center;font:700 18px monospace">PZ</div><p style="color:#79c0ff;font-family:monospace">Java · Spring · SQL · Docker · AWS</p></div><div style="padding:14px"><div style="color:#3fb950;font:12px monospace">$ whoami</div><div style="font:700 24px Fredoka">Piotr Zając</div><div style="color:#a371f7;font:12px monospace">Java Developer · backend</div><p style="font-size:11px">▸ Moduł płatności: 50 tys. transakcji dziennie<br>▸ Skróciłem czas odpowiedzi API o 40%</p></div></div>` }];
+
+const JAN = [
+  { t: '<span style="font:700 22px Georgia,serif">CURRICULUM VITAE</span>', e: 1, w: "Na górze ma być imię i nazwisko, nie „Curriculum Vitae”." },
+  { t: "Jan Kowalski · tel. 600 100 200", e: 0 },
+  { t: "ur. 12.03.1990 · PESEL 90031212345 · kawaler", e: 1, w: "Data urodzenia, PESEL i stan cywilny są niepotrzebne." },
+  { t: "E-mail: kotek_jasiu123@poczta.pl", e: 1, w: "Nieprofesjonalny e-mail – lepiej jan.kowalski@…" },
+  { t: "[zdjęcie z wakacji, w okularach przeciwsłonecznych]", e: 1, w: "Przypadkowe zdjęcie – usuń albo daj profesjonalne." },
+  { t: "<b>Doświadczenie</b>", e: 0 },
+  { t: "2012–2014 · Magazynier, Firma X – byłem odpowiedzialny za magazyn", e: 1, w: "Zaczyna od najstarszej pracy – kolejność ma być od najnowszej." },
+  { t: "2015– ? · Kierowca", e: 1, w: "Brak daty końca i nazwy firmy." },
+  { t: "2019–dziś · Sprzedawca – obsługa klienta, różne zadania", e: 1, w: "Same obowiązki i ogólniki – brak osiągnięć z liczbami." },
+  { t: "<b>Umiejętności</b>", e: 0 },
+  { t: "komputer, komónikatywność, angielski – dobrze", e: 1, w: "Literówka i ogólniki – zamiast „dobrze” poziom, np. B1." },
+  { t: "<b>Zainteresowania:</b> imprezy, spanie", e: 1, w: "Takie zainteresowania szkodzą wizerunkowi." },
+  { t: '<span style="color:#888;font-size:13px">CV_nowe_final2.docx · Strona 1 z 3 · brak klauzuli RODO</span>', e: 1, w: "Forma: 3 strony, .docx, zła nazwa pliku, brak RODO." }];
+
+const AD = [["PRACOWNIK OBSŁUGI KLIENTA", 0, 1], [" · Kraków, ", 0, 0], ["Zabłocie", 0, 0, 1], [" · umowa o pracę, ", 0, 0], ["pon.–pt.", 0, 0, 1],
+  ["\n\nTwoje zadania: ", 0, 1], ["obsługa klientów", 1], [" ", 0], ["telefonicznie i mailowo", 1], ", przyjmowanie ", ["zamówień", 1], " w systemie, rozwiązywanie ", ["reklamacji", 1], ".",
+  ["\n\nWymagamy: ", 0, 1], "komunikatywnej znajomości ", ["języka polskiego (min. B1)", 1], ", podstawowej obsługi ", ["MS Office / Google", 1], ", cierpliwości i ", ["nastawienia na klienta", 1], ".",
+  ["\n\nMile widziane: ", 0, 1], "znajomość języka ", ["ukraińskiego lub angielskiego", 1], ", doświadczenie w ", ["handlu lub gastronomii", 1], ".",
+  ["\n\nOferujemy: ", 0, 1], ["szkolenie wdrożeniowe", 0, 0, 1], ", ", ["kartę sportową", 0, 0, 1], ", dofinansowanie kursu polskiego."];
+
+// ---------- GAMES ----------
+const RUN = {
+  rekruter(st, id) {
+    let i = -1; const ans = [];
+    const intro = () => { st.innerHTML = OFFER + `<div class="panel" style="margin-top:12px"><p>Jesteś rekruterem tego sklepu. Pokażę ci 4 CV – każde tylko przez <b>6 sekund</b>. Potem zdecydujesz: zaprosić na rozmowę czy nie?</p><div class="row"><button class="btn" id="go">Start</button></div></div>`; $("#go").onclick = next; };
+    const next = () => { i++; if (i >= MINI.length) return end(); const c = MINI[i]; let t = 6;
+      st.innerHTML = `<div class="row" style="margin-bottom:10px"><span class="q">CV ${c.k} z 4</span><span class="sp"></span><div class="timer" id="tm" style="--p:100%">6</div></div><div class="doc" style="padding:0;overflow:hidden">${c.h}</div>`;
+      const iv = setInterval(() => { t--; const tm = $("#tm"); if (!tm) return clearInterval(iv); tm.textContent = t; tm.style.setProperty("--p", t / 6 * 100 + "%"); if (t <= 0) { clearInterval(iv); ask(); } }, 1000); };
+    const ask = () => { const c = MINI[i]; st.innerHTML = `<div class="panel" style="text-align:center"><p class="q">Czas minął! Zapraszasz osobę z CV ${c.k} na rozmowę?</p><div class="cats" style="max-width:420px;margin:14px auto 0"><button class="cat" style="background:#1f7a4d" id="y">TAK, zapraszam</button><button class="cat" style="background:#b42318" id="n">NIE</button></div></div>`;
+      $("#y").onclick = () => { ans.push(true); next(); }; $("#n").onclick = () => { ans.push(false); next(); }; };
+    const end = () => { const sc = MINI.filter((c, k) => c.ok === ans[k]).length;
+      finish(st, id, sc, 4, "Wygrywa CV czytelne, konkretne i dopasowane – nie najdłuższe.", `<div style="text-align:left;display:grid;gap:8px;margin-top:10px">${MINI.map((c, k) => `<div class="fb ${c.ok === ans[k] ? "ok" : "no"}">CV ${c.k} (${c.who}): ty – ${ans[k] ? "TAK" : "NIE"}, rekruter zwykle – ${c.ok ? "TAK" : "NIE"}. ${c.why}</div>`).join("")}</div>`); };
+    intro();
+  },
+  detektyw(st, id) {
+    const sel = new Set();
+    const draw = (chk) => { st.innerHTML = `<div class="panel" style="margin-bottom:12px"><div class="row"><span>Dotknij każdej linijki z błędem. Znalezione: <b id="cnt">${sel.size}</b> / 10</span></div></div>
+      <div class="doc">${JAN.map((l, k) => { let c = sel.has(k) ? "sel" : ""; if (chk) c = l.e && sel.has(k) ? "ok" : l.e ? "miss" : sel.has(k) ? "wrong" : "";
+        return `<button class="hot ${c}" data-k="${k}">${l.t}${chk && l.e ? `<span class="why">${l.w}</span>` : ""}</button>`; }).join("")}</div>
+      <div class="row" style="margin-top:14px">${chk ? "" : `<button class="btn" id="ck">Sprawdź</button>`}</div>`;
+      if (chk) return;
+      st.querySelectorAll(".hot").forEach(b => b.onclick = () => { const k = +b.dataset.k; sel.has(k) ? sel.delete(k) : sel.add(k); b.classList.toggle("sel"); $("#cnt").textContent = sel.size; });
+      $("#ck").onclick = () => { draw(true); const good = [...sel].filter(k => JAN[k].e).length, bad = [...sel].filter(k => !JAN[k].e).length, sc = Math.max(0, good - bad);
+        const box = document.createElement("div"); st.prepend(box); finish(box, id, sc, 10, `Trafione: ${good}, pomyłki: ${bad}. ${praise(sc, 10)}`); box.querySelector("#again").onclick = () => RUN[id](st, id); }; };
+    draw(false);
+  },
+  obowiazek(st, id) {
+    sorter(st, id, [{ n: "Obowiązek", c: "#566a6f" }, { n: "Osiągnięcie", c: "#c2410c" }], [
+      { t: "Odpowiedzialna za obsługę klienta", a: 0, w: "Mówi, co miałaś robić – nie jak i z jakim skutkiem." },
+      { t: "Obsługiwałam ok. 150 klientów dziennie bez różnic w kasie", a: 1, w: "Czasownik + liczba + efekt." },
+      { t: "Praca na kasie", a: 0, w: "Brak czasownika i efektu." },
+      { t: "Przeszkoliłam 3 nowe osoby w 2 tygodnie", a: 1, w: "Konkretnie i z liczbami." },
+      { t: "Różne zadania w magazynie", a: 0, w: "Ogólnik – rekruter nic z tego nie wie." },
+      { t: "Skróciłem czas kompletowania zamówień o 20%", a: 1, w: "Mierzalny efekt." },
+      { t: "Dbanie o porządek", a: 0, w: "Lepiej: „Dbałam o porządek w biurze 30-osobowym…”." },
+      { t: "Zorganizowałam zbiórkę żywności dla 200 rodzin", a: 1, w: "Wolontariat też jest osiągnięciem!" },
+      { t: "Kontakt z dostawcami", a: 0, w: "Dodaj czasownik i skutek." },
+      { t: "Obsłużyłem ponad 30 reklamacji miesięcznie bez skarg do kierownika", a: 1, w: "Liczba i efekt – świetnie." }], "Wzór na osiągnięcie: czasownik + zadanie + efekt (liczba).");
+  },
+  slowa(st, id) {
+    const sel = new Set(); const toks = AD.map(x => typeof x === "string" ? [x, 0] : x);
+    const draw = chk => { st.innerHTML = `<div class="panel" style="margin-bottom:12px">Dotknij słów, które warto mieć w CV (wymagania i „mile widziane”). Zaznaczone: <b id="cnt">${sel.size}</b></div>
+      <div class="doc" style="white-space:pre-wrap;line-height:2">${toks.map(([t, key, head, tap], k) => { if (head) return `<b style="color:#0f4c5c">${esc(t)}</b>`; if (!key && !tap) return esc(t);
+        let c = sel.has(k) ? "sel" : ""; if (chk) c = key && sel.has(k) ? "ok" : key ? "miss" : sel.has(k) ? "wrong" : ""; return `<button class="word ${c}" data-k="${k}">${esc(t)}</button>`; }).join("")}</div>
+      <div class="row" style="margin-top:14px">${chk ? "" : `<button class="btn" id="ck">Sprawdź</button>`}</div>`;
+      if (chk) return;
+      st.querySelectorAll(".word").forEach(b => b.onclick = () => { const k = +b.dataset.k; sel.has(k) ? sel.delete(k) : sel.add(k); b.classList.toggle("sel"); $("#cnt").textContent = sel.size; });
+      $("#ck").onclick = () => { const keys = toks.map((t, k) => t[1] ? k : -1).filter(k => k >= 0); const good = keys.filter(k => sel.has(k)).length, bad = [...sel].filter(k => !toks[k][1]).length, sc = Math.max(0, good - bad);
+        draw(true); const box = document.createElement("div"); st.prepend(box); finish(box, id, sc, keys.length, `Trafione: ${good}/${keys.length}, zbędne: ${bad}. Te same słowa wpisz do CV – tam, gdzie to prawda.`); box.querySelector("#again").onclick = () => RUN[id](st, id); }; };
+    draw(false);
+  },
+  ai(st, id) {
+    const A = "Szanowni Państwo, z ogromnym entuzjazmem pragnę wyrazić swoje zainteresowanie stanowiskiem w Państwa dynamicznie rozwijającej się firmie. Jestem osobą wysoce zmotywowaną i komunikatywną, która z pasją podchodzi do każdego wyzwania. Wierzę, że moje umiejętności pozwolą mi wnieść znaczącą wartość do Państwa zespołu…";
+    const B = "Szanowni Państwo, aplikuję na stanowisko Pracownika Obsługi Klienta. Przez 2 lata pracowałam w sklepie z telefonami w Kijowie. Codziennie rozmawiałam z ok. 40 klientami i załatwiałam reklamacje. Mówię po polsku (B1, uczę się dalej), po ukraińsku i angielsku…";
+    let h = null;
+    const letters = `<div style="display:grid;gap:12px"><div class="doc"><b style="color:#c2410c">LIST A</b><p style="margin:6px 0 0;font-style:italic">${A}</p></div><div class="doc"><b style="color:#c2410c">LIST B</b><p style="margin:6px 0 0;font-style:italic">${B}</p></div></div>`;
+    const s1 = () => { st.innerHTML = letters + `<div class="panel" style="margin-top:12px"><p class="q">Który list napisał człowiek?</p><div class="cats"><button class="cat" style="background:#0f4c5c" data-v="A">List A</button><button class="cat" style="background:#c2410c" data-v="B">List B</button></div></div>`;
+      st.querySelectorAll(".cat").forEach(b => b.onclick = () => { h = b.dataset.v; s2(); }); };
+    const s2 = () => { st.innerHTML = letters + `<div class="panel" style="margin-top:12px"><p class="q">Kogo zaprosisz na rozmowę?</p><div class="cats"><button class="cat" style="background:#0f4c5c" data-v="A">Autora listu A</button><button class="cat" style="background:#c2410c" data-v="B">Autorkę listu B</button></div></div>`;
+      st.querySelectorAll(".cat").forEach(b => b.onclick = () => { const inv = b.dataset.v; const sc = (h === "B") + (inv === "B");
+        finish(st, id, sc, 2, h === "B" ? "Tak! List A napisała AI, list B – człowiek." : "List A napisała AI. List B napisał człowiek – prościej, ale konkretnie.",
+          `<div style="text-align:left" class="panel"><p><b>Czego uczy ta gra?</b></p><ul style="margin:0;padding-left:20px"><li>Rekruterzy wolą konkret: liczby, prawdziwe przykłady, powód aplikowania.</li><li>Pozwól AI poprawić język lub przetłumaczyć – ale treść i przykłady muszą być twoje.</li><li>Nie wklejaj do AI PESEL, adresu ani numeru dokumentu.</li></ul></div>`); }); };
+    s1();
+  },
+  kreator(st, id) {
+    const V = ["obsługiwałam/em", "zorganizowałam/em", "przygotowałam/em", "przeszkoliłam/em", "zwiększyłam/em", "skróciłam/em", "rozwiązałam/em", "koordynowałam/em", "sprzedałam/em", "doradzałam/em", "naprawiałam/em", "prowadziłam/em"];
+    const d = S.data.kreator || { v: "", z: "", e: "" };
+    st.innerHTML = `<div class="panel"><p>Wzór: <b>czasownik + zadanie + efekt</b>. Wybierz, wpisz, gotowe.</p>
+      <div class="field"><label>1. Czasownik</label><div class="chips" id="vs">${V.map(v => `<button class="pick" type="button" aria-pressed="${d.v === v}">${v}</button>`).join("")}</div></div>
+      <div class="field"><label for="z">2. Co dokładnie?</label><input type="text" id="z" placeholder="np. ok. 150 klientów dziennie"></div>
+      <div class="field"><label for="e">3. Z jakim efektem? (najlepiej z liczbą)</label><input type="text" id="e" placeholder="np. bez różnic w kasie"></div>
+      <div class="out" id="out"></div><div class="check" id="ch"></div>
+      <div class="row" style="margin-top:14px"><button class="btn sec" id="cp">Kopiuj zdanie</button><button class="btn" id="ok">Gotowe</button></div></div>`;
+    $("#z").value = d.z; $("#e").value = d.e;
+    const upd = () => { d.z = $("#z").value; d.e = $("#e").value; S.data.kreator = d; save();
+      const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : "";
+      const txt = [cap(d.v.replace("/em", "")), d.z, d.e].filter(Boolean).join(" ");
+      $("#out").textContent = txt ? "„" + txt + "”" : "Tu pojawi się twoje zdanie.";
+      const has = [!!d.v, d.z.trim().length > 3, d.e.trim().length > 3, /\d/.test(d.z + d.e)];
+      $("#ch").innerHTML = ["czasownik", "zadanie", "efekt", "liczba"].map((n, k) => `<span class="${has[k] ? "on" : ""}">${has[k] ? "✓" : "○"} ${n}</span>`).join("");
+      return has.filter(Boolean).length; };
+    st.querySelectorAll("#vs .pick").forEach(b => b.onclick = () => { d.v = b.textContent; st.querySelectorAll("#vs .pick").forEach(x => x.setAttribute("aria-pressed", x === b)); upd(); });
+    $("#z").oninput = upd; $("#e").oninput = upd; upd();
+    $("#cp").onclick = async () => { try { await navigator.clipboard.writeText($("#out").textContent.replace(/[„”]/g, "")); $("#cp").textContent = "Skopiowane"; } catch (e) { $("#cp").textContent = "Zaznacz tekst ręcznie"; } };
+    $("#ok").onclick = () => { const n = upd(); const txt = $("#out").textContent; finish(st, id, n, 4, n === 4 ? "Mocny punkt do CV!" : "Dodaj brakujące elementy – szczególnie liczbę.", `<div class="out">${esc(txt)}</div><p class="small">Zrób zdjęcie ekranu albo przepisz to zdanie na kartę „Moje CV”.</p>`); };
+  },
+  quizcv(st, id) { quiz(st, id, [
+    { q: "Co wpisać na samej górze CV?", o: ["Imię i nazwisko", "„Curriculum Vitae”", "Swoje zdjęcie"], why: "Imię i nazwisko to pierwsze, czego szuka rekruter." },
+    { q: "Czy zdjęcie w CV jest w Polsce obowiązkowe?", o: ["Nie", "Tak, zawsze", "Tak, z wakacji"], why: "Zdjęcie jest opcjonalne. Jeśli dajesz – profesjonalne." },
+    { q: "W jakim formacie wysłać CV?", o: ["PDF", ".docx", "zdjęcie z telefonu"], why: "PDF wygląda tak samo na każdym komputerze." },
+    { q: "Jak najlepiej opisać znajomość polskiego?", o: ["Polski B1", "Polski – dobrze", "Polski – komunikatywnie"], why: "Skala A1–C2 jest jasna dla każdego pracodawcy." },
+    { q: "W jakiej kolejności opisać doświadczenie?", o: ["Od najnowszego", "Od najstarszego", "Alfabetycznie"], why: "Rekruter chce najpierw zobaczyć, co robisz teraz." },
+    { q: "Czego NIE wpisujesz do CV?", o: ["PESEL", "Telefonu", "Miasta"], why: "PESEL, data urodzenia i stan cywilny nie są potrzebne." },
+    { q: "Ile akapitów ma dobry list motywacyjny?", o: ["3: hak, dowód, zaproszenie", "1 długi", "6 lub więcej"], why: "Krótko: max 1 strona, 200–300 słów." },
+    { q: "Gdzie umieścić klauzulę RODO?", o: ["Na dole CV, w stopce", "W nagłówku", "Nigdzie"], why: "Wielu pracodawców jej oczekuje – najlepiej z nazwą firmy." },
+    { q: "Co wolno wkleić do AI (np. ChatGPT)?", o: ["Tekst listu bez danych osobowych", "Skan paszportu", "Swój PESEL i adres"], why: "Nie wklejaj danych osobowych. AI służy do poprawy języka i tłumaczenia." }]); },
+
+  // ---------- KARIERA ----------
+  kompetencje(st, id) {
+    sorter(st, id, [{ n: "Twarda", c: "#0f4c5c" }, { n: "Miękka", c: "#1f7a70" }, { n: "Przenoszalna", c: "#c2410c" }], [
+      { t: "Prawo jazdy kat. B", a: 0, w: "Konkretna umiejętność, którą da się sprawdzić." }, { t: "Obsługa Excela", a: 0 }, { t: "Szycie na maszynie", a: 0 }, { t: "Obsługa wózka widłowego", a: 0 },
+      { t: "Cierpliwość", a: 1, w: "Jak pracujesz z ludźmi." }, { t: "Punktualność", a: 1 }, { t: "Rozwiązywanie konfliktów", a: 1 }, { t: "Praca w zespole", a: 1 },
+      { t: "Zorganizowanie przeprowadzki do nowego kraju", a: 2, w: "Planowanie, adaptacja, odporność – to realne kompetencje!" }, { t: "Prowadzenie budżetu domowego", a: 2, w: "Planowanie i liczenie pieniędzy." },
+      { t: "Opieka nad starszym rodzicem", a: 2, w: "Odpowiedzialność, cierpliwość, organizacja." }, { t: "Nauka nowego języka jako dorosły", a: 2, w: "Wytrwałość i szybkie uczenie się." }],
+      "Granice bywają płynne – najważniejsze, że umiesz nazwać swoje umiejętności. Wpisz je do koła kompetencji!");
+  },
+  licytacja(st, id) {
+    const V = ["wysokie zarobki", "stabilna umowa o pracę", "elastyczne godziny", "praca blisko domu", "praca z ludźmi", "pomaganie innym", "rozwój i szkolenia", "awans", "samodzielność", "dobry zespół", "praca twórcza", "szacunek i prestiż", "praca w moim zawodzie", "spokój i bezpieczeństwo", "czas dla rodziny"];
+    const JOB = { "wysokie zarobki": "praca zmianowa, prowizje, zawody z uprawnieniami", "stabilna umowa o pracę": "duże firmy, sektor publiczny, logistyka, produkcja", "elastyczne godziny": "praca zdalna, usługi, część etatu", "praca blisko domu": "lokalne sklepy, szkoły, przychodnie w dzielnicy", "praca z ludźmi": "obsługa klienta, recepcja, handel", "pomaganie innym": "opieka, zdrowie, edukacja, NGO", "rozwój i szkolenia": "firmy z programem szkoleń, staże", "awans": "sieci handlowe, firmy z jasną ścieżką kariery", "samodzielność": "własna działalność, praca w terenie", "dobry zespół": "zapytaj o zespół na rozmowie – to ważne!", "praca twórcza": "gastronomia, rękodzieło, marketing, fryzjerstwo", "szacunek i prestiż": "zawody z uprawnieniami, uznanie dyplomu", "praca w moim zawodzie": "uznanie kwalifikacji, kurs języka branżowego", "spokój i bezpieczeństwo": "stałe godziny, umowa o pracę, sektor publiczny", "czas dla rodziny": "stałe godziny, praca blisko domu, część etatu" };
+    const b = S.data.lic || {}; const left = () => 1000 - Object.values(b).reduce((a, x) => a + x, 0); const used = () => Object.values(b).filter(x => x > 0).length;
+    const draw = () => { st.innerHTML = `<div class="wallet"><span>Zostało</span><b>${left()} zł</b><span>${used()}/5 wartości</span></div><div class="panel">
+      <p style="margin-top:0">Masz <b>1000 zł</b>. Rozdziel je na maksymalnie <b>5 wartości</b> – im ważniejsza, tym więcej płacisz.</p>
+      ${V.map((v, k) => `<div class="val"><span>${v}</span><button class="pm" data-k="${k}" data-d="-100" aria-label="mniej na ${v}">−</button><span class="n">${b[v] || 0} zł</span><button class="pm" data-k="${k}" data-d="100" aria-label="więcej na ${v}">+</button></div>`).join("")}
+      <div class="row" style="margin-top:14px"><button class="btn sec" id="rs">Od nowa</button><button class="btn" id="ok" ${used() ? "" : "disabled"}>Moje TOP 3</button></div></div>`;
+      st.querySelectorAll(".pm").forEach(x => x.onclick = () => { const v = V[+x.dataset.k], dd = +x.dataset.d, cur = b[v] || 0;
+        if (dd > 0 && (left() < 100 || (!cur && used() >= 5))) return; const nv = Math.max(0, cur + dd); if (nv) b[v] = nv; else delete b[v]; S.data.lic = b; save(); draw(); });
+      $("#rs").onclick = () => { for (const k in b) delete b[k]; S.data.lic = b; save(); draw(); };
+      $("#ok").onclick = () => { const top = Object.entries(b).sort((x, y) => y[1] - x[1]).slice(0, 3); S.data.top3 = top.map(t => t[0]); save();
+        finish(st, id, top.length, 3, "Twoje TOP 3 wartości", `<div style="text-align:left;display:grid;gap:10px">${top.map(([v, z], k) => `<div class="panel"><b class="disp" style="font-size:20px;color:var(--coral)">${k + 1}. ${v}</b> <span class="small">(${z} zł)</span><p style="margin:4px 0 0">Szukaj: ${JOB[v]}</p></div>`).join("")}</div><p class="small">Te wartości przydadzą się w grze „Mój cel SMART”.</p>`); }; };
+    draw();
+  },
+  smartdet(st, id) { const O = ["S – co dokładnie?", "M – jak zmierzę?", "A – czy to realne?", "T – do kiedy?", "Nic – to cel SMART"];
+    const mk = (q, a, why) => ({ q: `Cel: „${q}” – czego brakuje?`, o: [O[a], ...O.filter((x, k) => k !== a)], why });
+    quiz(st, id, [mk("Kiedyś zostanę kierowniczką sklepu.", 3, "Brakuje terminu: do kiedy?"), mk("Do końca stycznia wyślę dużo CV.", 1, "Ile to „dużo”? Lepiej: 15 CV."),
+      mk("Chcę coś zmienić w życiu zawodowym.", 0, "Co dokładnie? Bez konkretu nie da się zaplanować kroków."), mk("Do jutra zostanę lekarzem w Polsce.", 2, "Uznanie dyplomu lekarskiego trwa długo – cel jest nierealny na jutro."),
+      mk("Do 31 marca zdam egzamin z polskiego na poziomie B1.", 4, "Konkret, miara, termin – brawo!"), mk("Do czerwca skończę kurs opiekuna, bo chcę pomagać ludziom.", 4, "Jest konkret, termin i ważny powód.")]); },
+  mojcel(st, id) {
+    const d = S.data.cel || { kiedy: "", co: "", gdzie: "", miara: "", bo: "" }; const top = S.data.top3 || [];
+    st.innerHTML = `<div class="panel">
+      <div class="field"><label for="kiedy">T – do kiedy?</label><input type="date" id="kiedy"></div>
+      <div class="field"><label for="co">S – co dokładnie zrobię?</label><input type="text" id="co" placeholder="np. zacznę pracę jako opiekunka osób starszych"></div>
+      <div class="field"><label for="gdzie">Gdzie? (opcjonalnie)</label><input type="text" id="gdzie" placeholder="np. w Krakowie"></div>
+      <div class="field"><label for="miara">M – jak poznam, że się udało?</label><input type="text" id="miara" placeholder="np. na umowie o pracę, po kursie opiekuna"></div>
+      <div class="field"><label for="bo">R – dlaczego to dla mnie ważne?</label>${top.length ? `<div class="chips" id="tp">${top.map(t => `<button class="pick" type="button">${t}</button>`).join("")}</div>` : `<p class="small">Podpowiedź: zagraj w „Licytację wartości”, a tu pojawią się twoje TOP 3.</p>`}<input type="text" id="bo" placeholder="np. bo chcę pomagać ludziom"></div>
+      <div class="out" id="out"></div><div class="check" id="ch"></div>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:700"><input type="checkbox" id="a" style="width:22px;height:22px"> A – to realne: mam na to czas i zasoby</label>
+      <div class="row" style="margin-top:14px"><button class="btn" id="ok">Zapisz cel</button></div></div>`;
+    ["kiedy", "co", "gdzie", "miara", "bo"].forEach(k => $("#" + k).value = d[k] || ""); $("#a").checked = !!d.a;
+    const fmt = s => { if (!s) return "[data]"; const [y, m, dd] = s.split("-"); return `${+dd}.${m}.${y}`; };
+    const upd = () => { ["kiedy", "co", "gdzie", "miara", "bo"].forEach(k => d[k] = $("#" + k).value); d.a = $("#a").checked; S.data.cel = d; save();
+      const txt = `Do ${fmt(d.kiedy)} ${d.co || "[co zrobię]"}${d.gdzie ? " " + d.gdzie : ""}${d.miara ? ", " + d.miara : ""}${d.bo ? ", " + d.bo : ""}.`;
+      $("#out").textContent = "„" + txt + "”"; const has = [d.co.trim().length > 4, d.miara.trim().length > 3, d.a, d.bo.trim().length > 3, !!d.kiedy];
+      $("#ch").innerHTML = ["S", "M", "A", "R", "T"].map((n, k) => `<span class="${has[k] ? "on" : ""}">${has[k] ? "✓" : "○"} ${n}</span>`).join(""); return has.filter(Boolean).length; };
+    st.querySelectorAll("input").forEach(x => x.addEventListener("input", upd));
+    st.querySelectorAll("#tp .pick").forEach(b => b.onclick = () => { $("#bo").value = "bo ważne jest dla mnie: " + b.textContent; upd(); });
+    upd(); $("#ok").onclick = () => { const n = upd(); finish(st, id, n, 5, n === 5 ? "Masz cel SMART!" : "Uzupełnij brakujące litery.", `<div class="out">${esc($("#out")?.textContent || "")}</div><p class="small">Przepisz cel na kartę SMART. Teraz zagraj w „Mapę drogową”.</p>`); };
+  },
+  mapa(st, id) {
+    const d = S.data.mapa || { a: ["", "", ""], b: ["", "", ""], rok: "", data: "" };
+    const cel = S.data.cel?.co ? `<p class="small" style="margin:0 0 8px">Twój cel: <b>${esc(S.data.cel.co)}</b></p>` : "";
+    st.innerHTML = `<div class="panel">${cel}<p style="margin-top:0">Rozpisz cel na kroki. Pierwszy krok ma być mały – do zrobienia w tym tygodniu.</p>
+      <div class="road"><div><h3>30 dni</h3>${d.a.map((v, k) => `<input type="text" id="a${k}" placeholder="krok ${k + 1}" style="margin-top:8px">`).join("")}</div>
+      <div><h3>90 dni</h3>${d.b.map((v, k) => `<input type="text" id="b${k}" placeholder="krok ${k + 1}" style="margin-top:8px">`).join("")}</div>
+      <div><h3>1 rok</h3><input type="text" id="rok" placeholder="efekt" style="margin-top:8px"></div></div>
+      <div class="field"><label for="dt">Pierwszy krok zrobię do:</label><input type="date" id="dt"></div>
+      <p class="small">Przykład: spotkanie z doradcą → zapis na kurs → CV pod nowy zawód.</p>
+      <div class="row" style="margin-top:10px"><button class="btn" id="ok">Gotowe</button></div></div>`;
+    d.a.forEach((v, k) => $("#a" + k).value = v); d.b.forEach((v, k) => $("#b" + k).value = v); $("#rok").value = d.rok; $("#dt").value = d.data;
+    st.querySelectorAll("input").forEach(x => x.addEventListener("input", () => { d.a = [0, 1, 2].map(k => $("#a" + k).value); d.b = [0, 1, 2].map(k => $("#b" + k).value); d.rok = $("#rok").value; d.data = $("#dt").value; S.data.mapa = d; save(); }));
+    $("#ok").onclick = () => { const n = d.a.filter(x => x.trim()).length + d.b.filter(x => x.trim()).length + (d.rok.trim() ? 1 : 0) + (d.data ? 1 : 0);
+      const li = a => a.filter(x => x.trim()).map(x => `<li>${esc(x)}</li>`).join("") || "<li>–</li>";
+      finish(st, id, n, 8, n >= 6 ? "Masz plan!" : "Dopisz więcej kroków.", `<div class="road" style="text-align:left"><div><h3>30 dni</h3><ul style="padding-left:18px;margin:6px 0">${li(d.a)}</ul></div><div><h3>90 dni</h3><ul style="padding-left:18px;margin:6px 0">${li(d.b)}</ul></div><div><h3>1 rok</h3><p style="margin:6px 0">${esc(d.rok) || "–"}</p></div></div><p class="small">Zrób zdjęcie ekranu – to twoja mapa.</p>`); };
+  },
+  pitch(st, id) {
+    const d = S.data.pitch || { a: "", b: "", c: "", r: 0 };
+    st.innerHTML = `<div class="panel"><div class="field"><label for="pa">Kim jestem (1 zdanie)</label><textarea id="pa" rows="2" placeholder="Jestem sprzedawczynią z 3-letnim doświadczeniem…"></textarea></div>
+      <div class="field"><label for="pb">Co umiem (1 mocna strona + przykład)</label><textarea id="pb" rows="2" placeholder="Najlepiej wychodzi mi…, np. kiedy…"></textarea></div>
+      <div class="field"><label for="pc">Czego szukam i dlaczego</label><textarea id="pc" rows="2" placeholder="Szukam pracy jako…, bo…"></textarea></div>
+      <div class="row" style="margin-top:16px;align-items:center"><div class="timer" id="tm" style="--p:100%;width:96px;height:96px;font-size:36px">60</div><div><button class="btn" id="go">Start 60 sekund</button><p class="small" style="margin:6px 0 0">Powiedz to na głos partnerowi. Rundy: <b id="rr">${d.r}</b>/3</p></div></div>
+      <div class="row" style="margin-top:14px"><button class="btn sec" id="ok">Zakończ ćwiczenie</button></div></div>`;
+    ["a", "b", "c"].forEach(k => $("#p" + k).value = d[k]);
+    st.querySelectorAll("textarea").forEach(x => x.addEventListener("input", () => { ["a", "b", "c"].forEach(k => d[k] = $("#p" + k).value); S.data.pitch = d; save(); }));
+    let iv = null; $("#go").onclick = () => { if (iv) return; let t = 60; $("#go").disabled = true;
+      iv = setInterval(() => { t--; const tm = $("#tm"); if (!tm) { clearInterval(iv); return; } tm.textContent = t; tm.style.setProperty("--p", t / 60 * 100 + "%");
+        if (t <= 0) { clearInterval(iv); iv = null; d.r = Math.min(3, d.r + 1); S.data.pitch = d; save(); $("#rr").textContent = d.r; $("#go").disabled = false; $("#go").textContent = "Kolejna runda"; tm.textContent = "✓"; } }, 1000); };
+    $("#ok").onclick = () => { clearInterval(iv); const n = ["a", "b", "c"].filter(k => d[k].trim().length > 5).length + d.r;
+      finish(st, id, n, 6, "Każda runda jest lepsza – tę wypowiedź wykorzystasz na rozmowie kwalifikacyjnej.", `<div class="out" style="font-size:17px">${esc([d.a, d.b, d.c].filter(Boolean).join(" "))}</div>`); };
+  },
+  quizk(st, id) { quiz(st, id, [
+    { q: "Gdzie sprawdzisz, czy w Krakowie brakuje pracowników w danym zawodzie?", o: ["barometrzawodow.pl", "Na Instagramie", "W horoskopie"], why: "Barometr zawodów to coroczna prognoza dla każdego powiatu." },
+    { q: "Zawód „deficytowy” to zawód, w którym…", o: ["brakuje pracowników", "nikt nie chce pracować", "nie płacą"], why: "Deficyt = pracodawcy szukają ludzi. Dobra wiadomość!" },
+    { q: "Kurs opiekuna trwający kilka miesięcy to ścieżka:", o: ["przekwalifikowanie", "ta sama branża", "studia"], why: "Kurs lub uprawnienia otwierają nowy zawód." },
+    { q: "Pielęgniarka z Ukrainy chce pracować w zawodzie w Polsce. Potrzebuje najczęściej:", o: ["uznania kwalifikacji i dobrego polskiego", "tylko CV", "nic"], why: "To ścieżka „edukacja i dyplom” – dłuższa, ale z wyższym pułapem. Zapytaj doradcę IB Polska." },
+    { q: "Realne zarobki na start najlepiej sprawdzisz:", o: ["w widełkach w kilku ogłoszeniach", "u znajomego z innego kraju", "w filmie"], why: "Porównaj 3–5 ogłoszeń w Krakowie." },
+    { q: "Pierwszy krok w planie powinien być:", o: ["mały i z datą", "duży i ambitny", "bez terminu"], why: "Mały krok zrobisz w tym tygodniu – to daje rozpęd." },
+    { q: "Ogłoszenie mówi: „zapłać za pracę” albo „oddaj paszport”. To…", o: ["sygnał oszustwa", "normalna praktyka", "dobra oferta"], why: "Nigdy nie płać za pracę i nie oddawaj dokumentów. Zgłoś to doradcy." }]); }
+};
+
+// ---------- worksheets ----------
+async function copyTxt(btn, txt) { try { await navigator.clipboard.writeText(txt); btn.textContent = "Skopiowane ✓"; } catch (e) { btn.textContent = "Zaznacz tekst ręcznie"; } }
+function sheet(st, id, cfg) {
+  const d = S.data[id] || {}; S.data[id] = d;
+  const fld = f => { const v = d[f.k] || "";
+    if (f.t === "pick") return `<div class="field"><label>${f.l}</label><div class="chips" data-k="${f.k}">${f.o.map(o => `<button class="pick" type="button" aria-pressed="${v === o}">${o}</button>`).join("")}</div></div>`;
+    const ph = f.ph ? ` placeholder="${esc(f.ph)}"` : "";
+    const inp = f.t === "area" ? `<textarea id="f-${f.k}" rows="${f.r || 3}"${ph}></textarea>` : `<input type="${f.t === "date" ? "date" : "text"}" id="f-${f.k}"${ph}>`;
+    const chips = f.c ? `<div class="chips" style="margin-top:6px">${f.c.map(c => `<button class="pick add" type="button" data-for="${f.k}">${esc(c)}</button>`).join("")}</div>` : "";
+    return `<div class="field"><label for="f-${f.k}">${f.l}</label>${inp}${chips}</div>`; };
+  st.innerHTML = `<div class="panel">${cfg.intro ? `<p style="margin-top:0">${cfg.intro}</p>` : ""}${cfg.parts.map(pt => `${pt.h ? `<h3 class="sech" style="margin-top:18px">${pt.h}</h3>` : ""}${pt.f.map(fld).join("")}`).join("")}
+    <h3 class="sech" style="margin-top:22px">${cfg.prevTitle || "Podgląd"}</h3><div class="doc" id="prev" style="white-space:pre-wrap"></div><div class="check" id="ch"></div>
+    <div class="row" style="margin-top:14px"><button class="btn sec" id="cp">Kopiuj tekst</button><button class="btn" id="ok">Gotowe</button></div>
+    <p class="small">Wszystko zapisuje się na tym telefonie – możesz wrócić później. Gotowy tekst skopiuj do notatek lub maila albo zrób zdjęcie ekranu.</p></div>`;
+  const all = cfg.parts.flatMap(p => p.f);
+  all.filter(f => f.t !== "pick").forEach(f => { const el = $("#f-" + f.k); el.value = d[f.k] || ""; el.addEventListener("input", () => { d[f.k] = el.value; save(); upd(); }); });
+  st.querySelectorAll(".chips[data-k]").forEach(c => c.querySelectorAll(".pick").forEach(b => b.onclick = () => { d[c.dataset.k] = b.textContent; c.querySelectorAll(".pick").forEach(x => x.setAttribute("aria-pressed", x === b)); save(); upd(); }));
+  st.querySelectorAll(".pick.add").forEach(b => b.onclick = () => { const el = $("#f-" + b.dataset.for); el.value = (el.value ? el.value.replace(/\s*$/, " ") : "") + b.textContent; d[b.dataset.for] = el.value; save(); upd(); el.focus(); });
+  const upd = () => { $("#prev").textContent = cfg.preview(d); const ck = cfg.checks(d); $("#ch").innerHTML = ck.map(([n, ok]) => `<span class="${ok ? "on" : ""}">${ok ? "✓" : "○"} ${esc(n)}</span>`).join(""); return ck; };
+  upd();
+  $("#cp").onclick = () => copyTxt($("#cp"), cfg.preview(d));
+  $("#ok").onclick = () => { const ck = upd(); const n = ck.filter(c => c[1]).length; finish(st, id, n, ck.length, n === ck.length ? (cfg.doneMsg || "Gotowe!") : "Uzupełnij to, co jeszcze nie ma ✓.", `<div class="doc" style="white-space:pre-wrap;text-align:left">${esc(cfg.preview(d))}</div>${cfg.after ? `<p class="small">${cfg.after}</p>` : ""}`); };
+}
+const L = (s, n = 3) => (s || "").trim().length >= n;
+const lines = s => (s || "").split("\n").map(x => x.trim()).filter(Boolean);
+Object.assign(RUN, {
+  mojecv(st, id) { sheet(st, id, { intro: "Wypełniaj w tej kolejności: doświadczenie → wykształcenie → umiejętności → dane → podsumowanie (na końcu). Każde osiągnięcie w nowej linii.", prevTitle: "Twoje CV",
+    parts: [{ h: "Doświadczenie (od najnowszego)", f: [{ k: "d1", l: "Praca 1: daty | stanowisko | firma, miasto, kraj", ph: "03.2022–obecnie | Kasjerka | Sklep „Pod Wawelem”, Kraków" }, { k: "p1", l: "Osiągnięcia (czasownik + zadanie + efekt)", t: "area", ph: "Obsługiwałam ok. 150 klientów dziennie bez różnic w kasie", c: ["obsługiwałam/em", "przeszkoliłam/em", "zorganizowałam/em", "zwiększyłam/em", "skróciłam/em"] },
+      { k: "d2", l: "Praca 2 (opcjonalnie)", ph: "2019–2022 | Sprzedawczyni | Piekarnia, Charków, Ukraina" }, { k: "p2", l: "Osiągnięcia", t: "area" }] },
+      { h: "Wykształcenie i kursy", f: [{ k: "edu", l: "Rok | szkoła lub kurs, kraj (każde w nowej linii)", t: "area", ph: "2024 | Kurs obsługi kasy fiskalnej, IB Polska" }] },
+      { h: "Umiejętności i języki", f: [{ k: "um", l: "Umiejętności (konkretnie)", ph: "kasa fiskalna, terminal, Excel – tabele, prawo jazdy kat. B" }, { k: "jez", l: "Języki (A1–C2)", ph: "polski B1, ukraiński C2, angielski A2" }] },
+      { h: "Dane kontaktowe", f: [{ k: "imie", l: "Imię i nazwisko" }, { k: "tel", l: "Telefon", ph: "+48 …" }, { k: "mail", l: "E-mail", ph: "imie.nazwisko@…" }, { k: "miasto", l: "Miasto", ph: "Kraków" }] },
+      { h: "Podsumowanie (piszę na końcu)", f: [{ k: "pod", l: "2–3 zdania o tobie", t: "area", ph: "Sprzedawczyni z 3-letnim doświadczeniem… Szukam pracy jako…" }] }],
+    preview: d => { const ex = (h, p) => h ? `${h}\n${lines(p).map(x => "• " + x).join("\n")}` : "";
+      return [(d.imie || "[Imię i nazwisko]").toUpperCase(), [d.tel, d.mail, d.miasto].filter(Boolean).join(" · "), "", d.pod || "", "", "DOŚWIADCZENIE", [ex(d.d1, d.p1), ex(d.d2, d.p2)].filter(Boolean).join("\n\n"), "", "WYKSZTAŁCENIE I KURSY", lines(d.edu).join("\n"), "", "UMIEJĘTNOŚCI", d.um || "", "", "JĘZYKI", d.jez || "", "", "Wyrażam zgodę na przetwarzanie moich danych osobowych przez [nazwa firmy] dla potrzeb niezbędnych do realizacji procesu rekrutacji (RODO)."].join("\n"); },
+    checks: d => [["imię i nazwisko", L(d.imie)], ["kontakt", L(d.tel) && L(d.mail)], ["profesjonalny e-mail", L(d.mail) && !/(kotek|imprez|xxx|\d{3,})/i.test(d.mail || "")], ["doświadczenie", L(d.d1)], ["liczby w osiągnięciach", /\d/.test((d.p1 || "") + (d.p2 || ""))], ["poziom języka A1–C2", /[ABC][12]/.test(d.jez || "")], ["podsumowanie", L(d.pod, 20)]],
+    doneMsg: "Twoje CV jest gotowe do przepisania!", after: "Skopiuj tekst i wklej do szablonu w Canva, Google Docs lub Word. Zapisz jako PDF: Imie_Nazwisko_CV.pdf." }); },
+  mojlist(st, id) { sheet(st, id, { intro: "Pisz do oferty „Pracownik obsługi klienta” albo do swojej. Dotknij gotowego zwrotu, żeby go wstawić.", prevTitle: "Twój list",
+    parts: [{ h: "Do kogo?", f: [{ k: "stan", l: "Stanowisko", ph: "Pracownik obsługi klienta" }, { k: "firma", l: "Firma (opcjonalnie)" }] },
+      { h: "1. Hak (2 zdania)", f: [{ k: "hak", l: "Stanowisko + dlaczego ta firma", t: "area", c: ["Aplikuję na stanowisko", "Z zainteresowaniem przeczytałam/em ogłoszenie na stanowisko", "ponieważ"] }] },
+      { h: "2. Dowód (3–4 zdania)", f: [{ k: "dow", l: "1–2 przykłady z doświadczenia pasujące do wymagań", t: "area", r: 4, c: ["W poprzedniej pracy odpowiadałam/em za", "Moja mocna strona to", "np. kiedy"] }] },
+      { h: "3. Zaproszenie (1–2 zdania)", f: [{ k: "zap", l: "Gotowość do rozmowy", t: "area", r: 2, c: ["Chętnie opowiem więcej podczas rozmowy.", "Dziękuję za poświęcony czas."] }] },
+      { f: [{ k: "podp", l: "Podpis: imię i nazwisko" }] }],
+    preview: d => [`Kraków, ${new Date().toLocaleDateString("pl-PL")}`, "", "Szanowni Państwo,", "", d.hak || "[hak]", "", d.dow || "[dowód]", "", d.zap || "[zaproszenie]", "", "Z poważaniem,", d.podp || "[imię i nazwisko]"].join("\n"),
+    checks: d => { const w = [d.hak, d.dow, d.zap].join(" ").trim().split(/\s+/).filter(Boolean).length;
+      return [["hak", L(d.hak, 15)], ["nazwa stanowiska w haku", L(d.stan) && (d.hak || "").toLowerCase().includes((d.stan || "").toLowerCase().slice(0, 8))], ["dowód z liczbą", /\d/.test(d.dow || "")], ["zaproszenie", L(d.zap, 10)], ["bez „entuzjazmu”", !/entuzjazm|wysoce zmotywowan|dynamicznie rozwijaj/i.test(w ? d.hak + d.dow : "x")], [`długość: ${w} słów (cel 80–300)`, w >= 80 && w <= 300], ["podpis", L(d.podp)]]; },
+    doneMsg: "List gotowy!", after: "Poproś AI tylko o poprawę błędów: „Popraw błędy językowe. Nie zmieniaj faktów.”" }); },
+  biletcv(st, id) { sheet(st, id, { intro: "3 krótkie pytania na koniec. Pokaż ten ekran prowadzącemu.", prevTitle: "Twój bilet",
+    parts: [{ f: [{ k: "a", l: "Najważniejsza rzecz, którą dziś zrozumiałam/em", t: "area", r: 2 }, { k: "b", l: "Co zmienię w CV jako pierwsze?" }, { k: "c", l: "Pierwszą aplikację wyślę do:", t: "date" }, { k: "o", l: "Ocena warsztatu", t: "pick", o: ["1", "2", "3", "4", "5"] }, { k: "k", l: "Chcę konsultacji indywidualnej w IB Polska", t: "pick", o: ["TAK", "NIE"] }] }],
+    preview: d => `BILET WYJŚCIA – ${S.name || ""}\n1. ${d.a || "–"}\n2. ${d.b || "–"}\n3. ${d.c || "–"}\nOcena: ${d.o || "–"}/5 · Konsultacja: ${d.k || "–"}`,
+    checks: d => [["pytanie 1", L(d.a)], ["pytanie 2", L(d.b)], ["data", !!d.c], ["ocena", !!d.o]], doneMsg: "Dziękujemy!" }); },
+  detzaw(st, id) { sheet(st, id, { intro: "W parze, z telefonem: pracuj.pl, olx.pl/praca, praca.gov.pl, barometrzawodow.pl.", prevTitle: "Raport detektywa",
+    parts: [{ f: [{ k: "z", l: "Zawód" }, { k: "zad", l: "3 główne zadania", t: "area" }] },
+      { h: "Wymagania z 3 ofert", f: [{ k: "o1", l: "Oferta 1: firma – wymagania – zarobki", t: "area", r: 2 }, { k: "o2", l: "Oferta 2", t: "area", r: 2 }, { k: "o3", l: "Oferta 3", t: "area", r: 2 }] },
+      { h: "Rynek", f: [{ k: "ile", l: "Ile ofert w Krakowie (portal, dziś)?", ph: "np. 85 na pracuj.pl" }, { k: "bar", l: "Barometr zawodów: zawód jest", t: "pick", o: ["deficytowy", "zrównoważony", "nadwyżkowy", "nie znalazłam/em"] }, { k: "kurs", l: "Potrzebny kurs / uprawnienia / uznanie dyplomu" }, { k: "zas", l: "Co nas zaskoczyło?", t: "area", r: 2 }] }],
+    preview: d => `ZAWÓD: ${d.z || "–"}\nZadania: ${d.zad || "–"}\n\nOferta 1: ${d.o1 || "–"}\nOferta 2: ${d.o2 || "–"}\nOferta 3: ${d.o3 || "–"}\n\nOferty w Krakowie: ${d.ile || "–"}\nBarometr: ${d.bar || "–"}\nKurs/uprawnienia: ${d.kurs || "–"}\nZaskoczenie: ${d.zas || "–"}`,
+    checks: d => [["zawód", L(d.z)], ["zadania", L(d.zad)], ["3 oferty", L(d.o1) && L(d.o2) && L(d.o3)], ["zarobki", /\d/.test((d.o1 || "") + (d.o2 || "") + (d.o3 || ""))], ["liczba ofert", /\d/.test(d.ile || "")], ["barometr", !!d.bar], ["zaskoczenie", L(d.zas)]], doneMsg: "Śledztwo zakończone!" }); },
+  listdo(st, id) { sheet(st, id, { intro: "List jest prywatny. Skopiuj go do notatek i ustaw w telefonie przypomnienie na 11.03.2027.", prevTitle: "Twój list",
+    parts: [{ f: [{ k: "do", l: "Droga / Drogi…", ph: S.name || "" }, { k: "cel", l: "Mój cel to", t: "area", r: 2, ph: S.data.cel?.co || "" }, { k: "k1", l: "Do 11.03.2027 chcę zrobić: krok 1" }, { k: "k2", l: "krok 2" }, { k: "k3", l: "krok 3" }, { k: "pam", l: "Pamiętaj, że…", t: "area", r: 3 }] }],
+    preview: d => `Droga/Drogi ${d.do || S.name || "…"},\npiszę do Ciebie 11.12.2026.\n\nMój cel to: ${d.cel || "…"}\n\nDo 11.03.2027 chcę zrobić:\n1) ${d.k1 || "…"}\n2) ${d.k2 || "…"}\n3) ${d.k3 || "…"}\n\nPamiętaj, że ${d.pam || "…"}`,
+    checks: d => [["cel", L(d.cel)], ["3 kroki", L(d.k1) && L(d.k2) && L(d.k3)], ["słowa dla siebie", L(d.pam, 10)]], doneMsg: "List napisany!", after: "Dodaj w kalendarzu telefonu przypomnienie „Przeczytaj list do siebie” na 11.03.2027." }); },
+  biletk(st, id) { sheet(st, id, { intro: "4 krótkie pytania na koniec. Pokaż ten ekran prowadzącemu.", prevTitle: "Twój bilet",
+    parts: [{ f: [{ k: "a", l: "Mój cel zawodowy w jednym zdaniu", t: "area", r: 2, ph: S.data.cel?.co || "" }, { k: "b", l: "Pierwszy krok zrobię do:", t: "date" }, { k: "o", l: "Ocena warsztatu", t: "pick", o: ["1", "2", "3", "4", "5"] }, { k: "k", l: "Chcę spotkania z doradcą zawodowym IB Polska", t: "pick", o: ["TAK", "NIE"] }] }],
+    preview: d => `BILET WYJŚCIA – ${S.name || ""}\nCel: ${d.a || "–"}\nPierwszy krok do: ${d.b || "–"}\nOcena: ${d.o || "–"}/5 · Doradca: ${d.k || "–"}`,
+    checks: d => [["cel", L(d.a)], ["data", !!d.b], ["ocena", !!d.o]], doneMsg: "Dziękujemy!" }); },
+  linia(st, id) {
+    const d = S.data.linia || { ev: [{ t: "Szkoła", e: 1 }, { t: "", e: 0 }, { t: "", e: 0 }], tw: "", mi: "", pr: "", top: "" }; S.data.linia = d;
+    const draw = () => { st.innerHTML = `<div class="panel"><p style="margin-top:0">Dodaj 5–8 wydarzeń od szkoły do dziś: praca, nauka, przeprowadzka, przerwa. Suwakiem zaznacz: dawało energię (+) czy zabierało (−). Zapisujesz tylko to, czym chcesz się dzielić.</p>
+      <div class="fig" id="chart"></div>
+      <div id="evs">${d.ev.map((e, k) => `<div class="ev"><input type="text" data-k="${k}" class="evt" placeholder="wydarzenie ${k + 1}"><input type="range" min="-3" max="3" step="1" data-k="${k}" class="evr" aria-label="energia: ${k + 1}"><button class="pm evx" data-k="${k}" aria-label="usuń">×</button></div>`).join("")}</div>
+      <div class="row" style="margin-top:8px"><button class="btn sec" id="add" ${d.ev.length >= 8 ? "disabled" : ""}>+ Dodaj wydarzenie</button></div>
+      <h3 class="sech" style="margin-top:20px">Pytania partnera (przy 2 najwyższych punktach)</h3><p class="small">Co wtedy robiłaś/eś? Co ci wychodziło najlepiej? Za co ludzie ci dziękowali? Czego się nauczyłaś/eś?</p>
+      <h3 class="sech" style="margin-top:16px">Koło kompetencji</h3>
+      <div class="field"><label for="tw">Twarde – co umiem zrobić?</label><textarea id="tw" rows="2"></textarea></div>
+      <div class="field"><label for="mi">Miękkie – jak pracuję z ludźmi?</label><textarea id="mi" rows="2"></textarea></div>
+      <div class="field"><label for="pr">Przenoszalne – z domu, wolontariatu, innego kraju</label><textarea id="pr" rows="2"></textarea></div>
+      <div class="field"><label for="top">Moje 3 najmocniejsze strony</label><input type="text" id="top"></div>
+      <div class="row" style="margin-top:14px"><button class="btn sec" id="cp">Kopiuj tekst</button><button class="btn" id="ok">Gotowe</button></div></div>`;
+      st.querySelectorAll(".evt").forEach(el => { el.value = d.ev[+el.dataset.k].t; el.oninput = () => { d.ev[+el.dataset.k].t = el.value; save(); chart(); }; });
+      st.querySelectorAll(".evr").forEach(el => { el.value = d.ev[+el.dataset.k].e; el.oninput = () => { d.ev[+el.dataset.k].e = +el.value; save(); chart(); }; });
+      st.querySelectorAll(".evx").forEach(b => b.onclick = () => { d.ev.splice(+b.dataset.k, 1); if (!d.ev.length) d.ev.push({ t: "", e: 0 }); save(); draw(); });
+      $("#add").onclick = () => { d.ev.push({ t: "", e: 0 }); save(); draw(); };
+      ["tw", "mi", "pr", "top"].forEach(k => { $("#" + k).value = d[k] || ""; $("#" + k).oninput = () => { d[k] = $("#" + k).value; save(); }; });
+      const txt = () => `MOJA LINIA ŻYCIA\n${d.ev.filter(e => e.t.trim()).map(e => `${e.e > 0 ? "+" : ""}${e.e}  ${e.t}`).join("\n")}\n\nTwarde: ${d.tw || "–"}\nMiękkie: ${d.mi || "–"}\nPrzenoszalne: ${d.pr || "–"}\nMocne strony: ${d.top || "–"}`;
+      $("#cp").onclick = () => copyTxt($("#cp"), txt());
+      $("#ok").onclick = () => { const n = Math.min(5, d.ev.filter(e => e.t.trim()).length) + ["tw", "mi", "pr", "top"].filter(k => L(d[k])).length;
+        finish(st, id, n, 9, n >= 7 ? "Znasz swoje mocne strony!" : "Dopisz jeszcze wydarzenia i kompetencje.", `<div class="doc" style="white-space:pre-wrap;text-align:left">${esc(txt())}</div><p class="small">Te umiejętności warto wpisać do swojego CV.</p>`); };
+      chart(); };
+    const chart = () => { const s = $("#chart"); if (!s) return; const W = s.clientWidth, H = s.clientHeight, ev = d.ev, n = ev.length, pl = 30, pr = 30, mid = H / 2, sy = (H / 2 - 30) / 3;
+      const X = k => n < 2 ? W / 2 : pl + k * (W - pl - pr) / (n - 1), Y = e => mid - e * sy;
+      const pts = ev.map((e, k) => `${X(k)},${Y(e.e)}`).join(" ");
+      s.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Linia życia zawodowego"><rect x="0" y="0" width="${W}" height="${mid}" fill="var(--goodbg)"/><rect x="0" y="${mid}" width="${W}" height="${mid}" fill="var(--coralbg)"/>
+        <line x1="0" x2="${W}" y1="${mid}" y2="${mid}" stroke="var(--teal)" stroke-width="3"/><text x="8" y="18" font-size="13" fill="var(--good)" font-weight="700">+ energia</text><text x="8" y="${H - 8}" font-size="13" fill="var(--coral)" font-weight="700">− zmęczenie</text>
+        <polyline points="${pts}" fill="none" stroke="var(--teal)" stroke-width="3" stroke-linejoin="round"/>
+        ${ev.map((e, k) => `<circle cx="${X(k)}" cy="${Y(e.e)}" r="8" fill="${e.e >= 0 ? "#1f7a4d" : "#c2410c"}" stroke="#fff" stroke-width="2"/><text x="${X(k)}" y="${Y(e.e) + (e.e >= 0 ? -14 : 24)}" font-size="12" text-anchor="${k === 0 ? "start" : k === n - 1 ? "end" : "middle"}" fill="var(--ink)" style="paint-order:stroke;stroke:var(--card);stroke-width:4px">${esc((e.t || "").slice(0, 16))}</text>`).join("")}</svg>`; };
+    draw(); try { new ResizeObserver(chart).observe($("#chart")); } catch (e) {}
+  }
+});
+
+// ---------- trainer: QR ----------
+function trainer() {
+  const base = ARTIFACT_URL; const qr = u => { try { const q = qrcode(0, "M"); q.addData(u); q.make(); return q.createSvgTag({ cellSize: 8, margin: 2, scalable: true }); } catch (e) { return `<p class="small">Kod QR nie załadował się. Wpisz adres ręcznie.</p>`; } };
+  app.innerHTML = `<section class="hero gut"><div class="heroin"><div><h1>Ekran prowadzącego</h1><p>Pokaż kod na rzutniku. Uczestnik skanuje go aparatem telefonu, wpisuje imię i gra.</p></div></div></section>
+  <main class="gut"><div id="tnow"></div>${base ? `<div class="qrwrap">${[["cv", "Warsztat: CV i list"], ["kariera", "Warsztat: Kariera"]].map(([h, t]) => `<div class="qr"><h3>${t}</h3>${qr(base + "#" + h)}<p class="small" style="word-break:break-all">${esc(base + "#" + h)}</p></div>`).join("")}</div>` : `<div class="panel">Adres strony nie jest jeszcze ustawiony.</div>`}
+  <div class="panel" style="margin-top:18px"><b>Jak to działa</b><ul style="margin:6px 0 0;padding-left:20px"><li>Nie trzeba konta – uczestnik wpisuje tylko imię lub pseudonim.</li><li>Wyniki zapisują się na telefonie uczestnika. Na koniec poproś o pokazanie ekranu z punktami.</li><li>Gry działają też w parach na jednym telefonie.</li></ul></div>
+  <div class="row" style="margin-top:14px"><a class="btn sec" href="#cv" style="text-decoration:none">Podgląd gier CV</a><a class="btn sec" href="#kariera" style="text-decoration:none">Podgląd gier: Kariera</a></div></main>`;
+  const tn = () => { const el = $("#tnow"); if (!el) { clearInterval(TT); return; }
+    const cur = ["cv", "kariera"].map(w => [w, nowStep(w)]).find(x => x[1] !== null);
+    el.innerHTML = cur ? (() => { const [w, i] = cur, a = AG[w][i], nx = AG[w][i + 1]; return `<div class="now" style="margin-bottom:18px"><p class="small" style="color:#cfe3e5;margin:0">Teraz · ${GAMES[w].short} · krok ${i + 1} · ${a[0]}–${a[1]}</p><p class="disp" style="font-size:clamp(30px,5vw,48px);margin:6px 0">${a[2]}</p>${a[3].length ? `<p style="margin:0;font-size:20px">Na telefonie otwórz: <b>${a[3].map(gname).join(", ")}</b></p>` : ""}${nx ? `<p class="small" style="color:#cfe3e5;margin:8px 0 0">Potem: krok ${i + 2} · ${nx[0]} ${nx[2]}</p>` : ""}</div>`; })()
+      : `<div class="panel" style="margin-bottom:18px">11.12.2026 tutaj pojawi się automatycznie bieżący krok warsztatu. Telefony uczestników pokazują ten sam krok na górze listy gier.</div>`; };
+  clearInterval(TT); tn(); TT = setInterval(tn, 20000);
+}
+let TT = null;
+
+// ---------- confetti ----------
+function confetti() { if (matchMedia("(prefers-reduced-motion: reduce)").matches) return; const c = $("#cf"), x = c.getContext("2d"); c.width = innerWidth; c.height = innerHeight;
+  const cols = ["#f4a62a", "#c2410c", "#0f4c5c", "#5fd39a", "#fde68a"]; const P = Array.from({ length: 90 }, () => ({ x: Math.random() * c.width, y: -20 - Math.random() * c.height * .5, v: 2 + Math.random() * 4, r: Math.random() * 6, s: 5 + Math.random() * 6, c: cols[Math.floor(Math.random() * 5)] }));
+  let f = 0; const tick = () => { x.clearRect(0, 0, c.width, c.height); P.forEach(p => { p.y += p.v; p.r += .1; x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); x.restore(); }); if (++f < 140) requestAnimationFrame(tick); else x.clearRect(0, 0, c.width, c.height); }; tick(); }
+
+const start = data => { if (data && data.S) S = Object.assign(S, data.S); else load(); renderChip(); route(); };
+window.claude?.hot?.snapshot?.(() => ({ S }));
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+
+</body>
+</html>
